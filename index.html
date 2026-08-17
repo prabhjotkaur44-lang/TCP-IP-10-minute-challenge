@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCP/IP Data Runner: Cyber Network</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020617;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+#top{height:76px;background:#0b1120;border-bottom:2px solid #334155;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:10px}
+.logo{font-weight:900;font-size:21px;color:#38bdf8}.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#1e293b;border-radius:10px;padding:8px 10px;font-weight:bold}.timer{color:#facc15}.timer.warning{color:#fb7185;animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:scale(1.08)}}.hp{color:#fb7185}.coin{color:#facc15}
+#world{position:relative;height:calc(100vh - 76px);overflow:hidden;background:radial-gradient(circle at 50% 45%,#172554,#020617 72%)}
+.grid{position:absolute;inset:-100px;background-image:linear-gradient(#38bdf81c 1px,transparent 1px),linear-gradient(90deg,#38bdf81c 1px,transparent 1px);background-size:45px 45px;transform:perspective(500px) rotateX(55deg);transform-origin:center bottom}
+.node{position:absolute;width:170px;padding:13px;border:2px solid #fff8;border-radius:16px;text-align:center;font-weight:900;box-shadow:0 8px 30px #0008;z-index:2}.node small{display:block;font-weight:normal;margin-top:5px}.n1{left:4%;top:15%;background:#2563eb}.n2{left:29%;top:65%;background:#ca8a04}.n3{left:54%;top:15%;background:#16a34a}.n4{left:79%;top:65%;background:#dc2626}
+#player{position:absolute;left:7%;top:35%;width:48px;height:48px;background:#facc15;border:3px solid white;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:25px;z-index:10;box-shadow:0 0 22px #fde047}
+.enemy{position:absolute;width:45px;height:45px;border-radius:50%;background:#991b1b;border:3px solid #fb7185;display:flex;align-items:center;justify-content:center;z-index:7;box-shadow:0 0 18px #ef4444;font-size:21px}
+.coinObj{position:absolute;width:25px;height:25px;background:#facc15;color:#111;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:6;font-weight:900;box-shadow:0 0 15px #facc15}
+.packet{position:absolute;width:27px;height:27px;background:#22d3ee;border:2px solid white;border-radius:7px;display:flex;align-items:center;justify-content:center;z-index:6}
+#panel{position:absolute;right:14px;top:14px;width:300px;background:#020617e8;border:1px solid #475569;border-radius:15px;padding:14px;z-index:15}.missionTitle{color:#67e8f9;font-weight:900;font-size:18px}.barbg{height:12px;background:#334155;border-radius:8px;overflow:hidden}.bar{height:100%;background:#22c55e;width:0}.mini{font-size:13px;color:#cbd5e1;line-height:1.45}
+#toast{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#0f172aee;padding:12px 20px;border-radius:13px;z-index:40;display:none;font-weight:bold;border:1px solid #64748b}
+#overlay{position:absolute;inset:0;background:#020617dd;display:none;align-items:center;justify-content:center;z-index:50}.card{width:min(680px,92vw);background:#f8fafc;color:#0f172a;border-radius:20px;padding:25px;box-shadow:0 20px 70px #000}.card h2{margin-top:0}.answers{display:grid;gap:9px}.answer{padding:13px;border:0;border-radius:11px;text-align:left;font-size:15px;cursor:pointer}.answer:hover{background:#bae6fd}
+#start,#win{position:absolute;inset:0;background:#020617;z-index:100;display:flex;align-items:center;justify-content:center;text-align:center}.box{max-width:760px;padding:30px}.box h1{font-size:46px;color:#38bdf8;margin:0 0 10px}.box p{color:#cbd5e1;line-height:1.55}.main{background:#22c55e;border:0;padding:15px 28px;border-radius:13px;font-weight:900;font-size:19px;cursor:pointer}.danger{color:#fb7185}.legend{font-size:12px;color:#94a3b8}
+#controls{position:absolute;bottom:12px;left:12px;background:#020617dd;border-radius:12px;padding:9px 12px;z-index:15;font-size:13px}
+</style>
+</head>
+<body>
+<div id="top">
+<div class="logo">⚡ TCP/IP DATA RUNNER — CYBER NETWORK</div>
+<div class="stats">
+<div class="pill timer" id="timerBox">⏱️ <span id="timer">10:00</span></div><div class="pill hp">❤️ <span id="hp">3</span></div><div class="pill coin">🪙 <span id="coins">0</span></div>
+<div class="pill">⭐ <span id="score">0</span></div><div class="pill">📦 <span id="packets">0</span>/4</div>
+<div class="pill">🏆 <span id="stage">APPLICATION</span></div>
+</div></div>
+<div id="world">
+<div class="grid"></div>
+<div class="node n1">🖥️ APPLICATION<small>Users & apps send/receive</small></div>
+<div class="node n2">📦 TRANSPORT<small>Break & reassemble data</small></div>
+<div class="node n3">🌐 INTERNET / IP<small>Addresses & best path</small></div>
+<div class="node n4">📡 LINK<small>Signals: Wi-Fi/Ethernet</small></div>
+<div id="player">🤖</div>
+<div id="panel"><div class="missionTitle">MISSION</div><div id="mission">Reach the APPLICATION station.</div><p class="mini">Answer multiple questions at every layer. Avoid hackers. Collect 🪙 coins and 📦 packets. You have 3 lives.</p><div class="barbg"><div id="bar" class="bar"></div></div></div>
+<div id="controls">🎮 W A S D / Arrow Keys • Walk into stations • Avoid 🔴 hackers • Collect 🪙</div>
+<div id="toast"></div>
+<div id="overlay"><div class="card"><h2 id="q"></h2><div id="answers" class="answers"></div><p class="legend">Choose carefully. Wrong answers cost points or health.</p></div></div>
+<div id="start"><div class="box"><h1>TCP/IP DATA RUNNER</h1><p><b>17-player classroom challenge mode</b><br>You are a data packet. Travel through the four TCP/IP layers, collect packets and coins, survive hacker attacks and complete increasingly difficult network challenges.</p><p><b>APPLICATION → TRANSPORT → INTERNET/IP → LINK → DESTINATION</b></p><button class="main" onclick="begin()">START MISSION</button></div></div>
+<div id="win" style="display:none"><div class="box"><h1>🏆 DATA DELIVERED!</h1><p id="final"></p><button class="main" onclick="location.reload()">PLAY AGAIN</button></div></div>
+</div>
+<script>
+const player=document.getElementById('player'), world=document.getElementById('world');
+let x=7,y=35,hp=3,coins=0,score=0,packets=0,stage=0,playing=false,invuln=false,timeLeft=600,timerInterval=null;
+const stages=[
+{name:"APPLICATION",msg:"Find APPLICATION. Answer the application-layer questions to unlock the next network area.",
+questions:[
+ {q:"Which option is an example of where users and apps send and receive data?",a:["Web browsers, email and messaging apps","Only IP addresses","Only Ethernet cables"],ok:0},
+ {q:"Which activity best fits the Application layer?",a:["A user sends an email","A router chooses a path","A cable sends electrical signals"],ok:0},
+ {q:"What is the Application layer closest to in this class model?",a:["Users and applications","Physical network signals","Only IP addresses"],ok:0}
+]},
+{name:"TRANSPORT",msg:"Find TRANSPORT. Answer the Transport questions and keep your data packets together.",
+questions:[
+ {q:"What does the Transport layer do?",a:["Breaks data into smaller pieces, helps ensure delivery and reassembles them","Adds IP addresses only","Sends signals over Wi-Fi only"],ok:0},
+ {q:"Why does Transport break data into smaller pieces?",a:["To help data be delivered correctly and reassembled at the destination","To make the screen brighter","To create a new IP address"],ok:0},
+ {q:"Which layer is responsible for reassembling the pieces at the destination?",a:["Transport","Application","Link"],ok:0}
+]},
+{name:"INTERNET/IP",msg:"Find INTERNET/IP. Choose the correct route and prove you understand IP addresses.",
+questions:[
+ {q:"What is an important job of the Internet/IP layer?",a:["Adds IP addresses and determines the best path for data to travel across networks","Breaks data into smaller pieces","Sends data as physical signals"],ok:0},
+ {q:"What helps identify where data should travel?",a:["IP addresses","Font size","A keyboard shortcut"],ok:0},
+ {q:"Which layer helps determine the best path for data?",a:["Internet/IP","Application","Transport"],ok:0},
+ {q:"What does IP stand for in this class activity?",a:["Internet Protocol","Internet Program","Information Password"],ok:0}
+]},
+{name:"LINK",msg:"Find LINK. Complete the Link questions, then send your data to the destination.",
+questions:[
+ {q:"Which statement best describes the Link layer?",a:["It sends data as signals over the physical network, such as Wi-Fi or Ethernet","It chooses what video a user watches","It creates an email"],ok:0},
+ {q:"Which is an example of a connection used at the Link layer?",a:["Wi-Fi or Ethernet","A web browser","An email message"],ok:0},
+ {q:"What does the Link layer send?",a:["Data as signals over the network","Only passwords","Only IP addresses"],ok:0},
+ {q:"Which option is a wireless connection?",a:["Wi-Fi","Ethernet cable","Printed worksheet"],ok:0}
+]}
+];
+const nodes=[{x:4,y:15},{x:29,y:65},{x:54,y:15},{x:79,y:65}];
+function begin(){
+ document.getElementById('start').style.display='none';
+ playing=true; timeLeft=600;
+ spawnCoins(15);spawnEnemies(9);spawnPackets();update();updateTimer();
+ clearInterval(timerInterval);
+ timerInterval=setInterval(()=>{
+   if(!playing)return;
+   timeLeft--; updateTimer();
+   if(timeLeft<=0){timeLeft=0;updateTimer();loseTime();}
+ },1000);
+}
+function updateTimer(){
+ const m=Math.floor(timeLeft/60), s=timeLeft%60;
+ document.getElementById('timer').textContent=`${m}:${String(s).padStart(2,'0')}`;
+ document.getElementById('timerBox').classList.toggle('warning',timeLeft<=60);
+}
+function loseTime(){
+ clearInterval(timerInterval); playing=false;
+ document.getElementById('overlay').style.display='none';
+ document.getElementById('win').style.display='flex';
+ document.querySelector('#win h1').textContent='⏰ TIME UP!';
+ document.getElementById('final').innerHTML=`Your 10-minute mission has ended.<br><br><b>Score: ${score}</b> &nbsp; 🪙 ${coins} &nbsp; 📦 ${packets}/4<br><br>Try again and deliver the data faster!`;
+}
+function update(){document.getElementById('hp').textContent=hp;document.getElementById('coins').textContent=coins;document.getElementById('score').textContent=score;document.getElementById('packets').textContent=packets;document.getElementById('stage').textContent=stages[stage]?.name||"DESTINATION";document.getElementById('bar').style.width=(stage/4*100)+"%";document.getElementById('mission').textContent=stages[stage]?.msg||"Reach the DESTINATION."}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',1800)}
+function spawnCoins(n){for(let i=0;i<n;i++){let c=document.createElement('div');c.className='coinObj';c.textContent='🪙';c.style.left=(8+Math.random()*82)+'%';c.style.top=(20+Math.random()*65)+'%';world.appendChild(c);c.dataset.kind='coin'}}
+function spawnPackets(){for(let i=0;i<4;i++){let p=document.createElement('div');p.className='packet';p.textContent='📦';p.style.left=(15+i*20)+'%';p.style.top=(42+(i%2)*25)+'%';world.appendChild(p);p.dataset.kind='packet'}}
+function spawnEnemies(n){for(let i=0;i<n;i++){let e=document.createElement('div');e.className='enemy';e.textContent='👾';e.style.left=(12+Math.random()*80)+'%';e.style.top=(20+Math.random()*65)+'%';world.appendChild(e);e.dataset.kind='enemy';e.dataset.dx=(Math.random()>.5?1:-1);e.dataset.dy=(Math.random()>.5?1:-1)}}
+function moveEnemies(){document.querySelectorAll('.enemy').forEach(e=>{let l=parseFloat(e.style.left),t=parseFloat(e.style.top);l+=e.dataset.dx*.12;t+=e.dataset.dy*.10;if(l<8||l>90)e.dataset.dx*=-1;if(t<18||t>87)e.dataset.dy*=-1;e.style.left=l+'%';e.style.top=t+'%'})}
+setInterval(()=>{if(playing){moveEnemies();checkObjects()}},40);
+function checkObjects(){
+ let pr=player.getBoundingClientRect();
+ document.querySelectorAll('[data-kind]').forEach(o=>{
+  let r=o.getBoundingClientRect(); if(r.right<pr.left||r.left>pr.right||r.bottom<pr.top||r.top>pr.bottom)return;
+  if(o.dataset.kind==='coin'){coins++;score+=2;o.remove();update();toast("🪙 Coin collected! +2")}
+  if(o.dataset.kind==='packet'){packets++;score+=5;o.remove();update();toast("📦 Data packet collected! +5")}
+  if(o.dataset.kind==='enemy'&&!invuln){damage();o.style.display='none';setTimeout(()=>o.remove(),300)}
+ });
+ if(nearNode()&&playing) challenge();
+}
+function damage(){hp--;score=Math.max(0,score-5);invuln=true;player.style.opacity=.35;toast("💥 HACKER ATTACK! -1 life, -5 points");update();setTimeout(()=>{invuln=false;player.style.opacity=1},1200);if(hp<=0)lose()}
+function nearNode(){let wr=world.getBoundingClientRect(),pr=player.getBoundingClientRect();let px=pr.left-wr.left,py=pr.top-wr.top;let n=nodes[stage];if(!n)return false;let tx=n.x/100*wr.width,ty=n.y/100*wr.height;return Math.hypot(px-tx,py-ty)<155}
+let questionOpen=false, qIndex=0, currentQuestions=[];
+function challenge(){
+ if(questionOpen)return;
+ questionOpen=true; playing=false; qIndex=0;
+ currentQuestions=stages[stage].questions;
+ showCurrentQuestion();
+}
+function showCurrentQuestion(){
+ const s=currentQuestions[qIndex];
+ document.getElementById('q').textContent=`${stages[stage].name} CHALLENGE ${qIndex+1}/${currentQuestions.length}: ${s.q}`;
+ let a=document.getElementById('answers'); a.innerHTML='';
+ s.a.forEach((v,i)=>{
+   let b=document.createElement('button'); b.className='answer'; b.textContent=v;
+   b.onclick=()=>answer(i); a.appendChild(b);
+ });
+ document.getElementById('overlay').style.display='flex';
+}
+function answer(i){
+ const s=currentQuestions[qIndex];
+ if(i===s.ok){
+   score+=10;
+   toast("✅ Correct! +10 points");
+   qIndex++;
+   if(qIndex<currentQuestions.length){
+     setTimeout(showCurrentQuestion,450);
+   }else{
+     document.getElementById('overlay').style.display='none';
+     questionOpen=false; playing=true;
+     score+=10; packets=Math.min(4,packets+1);
+     toast("🎯 Layer cleared! +10 bonus + data packet");
+     stage++;
+     if(stage>=4){update();setTimeout(win,600);return}
+     update();
+   }
+ }else{
+   hp--; score=Math.max(0,score-8);
+   toast("❌ Incorrect! -8 points and -1 life");
+   update();
+   if(hp<=0){document.getElementById('overlay').style.display='none';lose();return}
+   // Keep the same question available so students must learn and retry.
+ }
+}
+function win(){clearInterval(timerInterval);playing=false;document.getElementById('win').style.display='flex';document.getElementById('final').innerHTML=`You delivered your data safely!<br><br><b>Score: ${score}</b> &nbsp; 🪙 ${coins} &nbsp; 📦 ${packets}/4<br><br>Network path completed: APPLICATION → TRANSPORT → INTERNET/IP → LINK.`}
+function lose(){clearInterval(timerInterval);playing=false;document.getElementById('overlay').style.display='none';document.getElementById('win').style.display='flex';document.querySelector('#win h1').textContent='💀 DATA LOST';document.getElementById('final').innerHTML=`The hackers intercepted your data.<br><br><b>Score: ${score}</b><br><br>Try again and protect your data!`}
+document.addEventListener('keydown',e=>{if(!playing)return;let k=e.key.toLowerCase(),dx=0,dy=0;if(k==='a'||k==='arrowleft')dx=-1;if(k==='d'||k==='arrowright')dx=1;if(k==='w'||k==='arrowup')dy=-1;if(k==='s'||k==='arrowdown')dy=1;if(!dx&&!dy)return;e.preventDefault();x=Math.max(1,Math.min(94,x+dx*.85));y=Math.max(7,Math.min(91,y+dy*.85));player.style.left=x+'%';player.style.top=y+'%'});
+</script>
+</body>
+</html>
